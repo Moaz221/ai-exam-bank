@@ -377,7 +377,8 @@ function viewSingle(arg){
   const q = byId[arg.id];
   if(!q) return `<div class="empty">Question deleted.</div>`;
   const st = qstate(q.id);
-  const answered = st.choice!=null && ['correct','wrong','solved'].includes(st.status);
+  const isReview = st.status==='wrong';
+  const answered = !isReview && st.choice!=null && ['correct','wrong','solved'].includes(st.status);
   const chosen = st.choice;
   const opts = q.o.map((o,k)=>{
     let cls='';
@@ -401,6 +402,7 @@ function viewSingle(arg){
       <div class="qhead"><span class="chip">Q${q.n}</span>${q.src?`<span class="src">${esc(shortSrc(q.src))}</span>`:''}</div>
       <div class="qtext">${esc(q.q)}</div>
       ${q.fig?`<figure class="qfig" onclick="zoom('${q.fig}')"><img src="${FIGS[q.fig]}" alt="figure"></figure>`:''}
+      ${isReview?`<div class="verdict no" style="margin-top:0;margin-bottom:14px"><b>You missed this one.</b> Try it again — answer correctly and it moves to Fixed after review.</div>`:''}
       <div class="opts">${opts}</div>
       ${verdict}
     </div>
