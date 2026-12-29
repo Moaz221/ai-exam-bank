@@ -44,6 +44,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:14p
 .pill:hover{border-color:var(--line2);color:var(--txt);background:rgba(255,255,255,.07)}
 .pill b{color:var(--txt);font-weight:600}
 .pill.bad b{color:var(--bad)} .pill.ok b{color:var(--ok)}
+.pill.warn{border-color:rgba(255,176,32,.45);color:#ffcf7a;background:rgba(255,176,32,.1)}
 /* lecture grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
 .card{position:relative;background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);
@@ -89,6 +90,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:14p
 .src{font-size:11.5px;color:var(--dim2);border:1px dashed var(--line2);padding:5px 10px;border-radius:99px;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qtext{font-size:17.5px;line-height:1.55;margin:6px 0 16px;font-weight:500}
+.srcline{font-size:12px;color:var(--dim2);margin:-8px 0 16px;letter-spacing:.01em}
 .qfig{margin:0 0 16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;cursor:zoom-in}
 .qfig img{display:block;width:100%;height:auto}
 .opts{display:flex;flex-direction:column;gap:10px}
@@ -155,6 +157,7 @@ footer{margin-top:44px;text-align:center;color:var(--dim2);font-size:12px}
       </div>
     </div>
     <div class="hstats">
+      <span class="pill warn" id="offBadge" style="display:none">Offline - your progress is saved here</span>
       <button class="pill bad" onclick="go('wrong')">Wrong <b id="cntWrong">0</b></button>
       <button class="pill ok" onclick="go('solved')">Fixed after review <b id="cntSolved">0</b></button>
     </div>
@@ -311,11 +314,12 @@ function viewModel(arg){
     <div class="qshell">
       <div class="qhead">
         <span class="chip">Q${q.n}</span>
-        ${q.src?`<span class="src">${esc(shortSrc(q.src))}</span>`:''}
+
         <span style="flex:1"></span>
         <button class="btn sm danger" onclick="delQ('${q.id}',${lec},${i})">Delete</button>
       </div>
       <div class="qtext">${esc(q.q)}</div>
+      <div class="srcline">Source: ${esc(srcLabel(q))}</div>
       ${q.fig?`<figure class="qfig" onclick="zoom('${q.fig}')"><img src="${FIGS[q.fig]}" alt="figure for question ${q.n}"></figure>`:''}
       <div class="opts">${opts}</div>
       ${verdict}
@@ -327,6 +331,13 @@ function viewModel(arg){
       <div class="dots">${dots}</div>
     </div>
   </div>`;
+}
+function srcLabel(q){
+  if(!q.src) return 'Revision file - additional question, not from a past exam';
+  const s = q.src.replace(/Dr\. Noha Yehia,?\s*/i,'').replace(/\s+/g,' ').trim();
+  const m = s.match(/^(.*?),\s*([^,]+),\s*(\d{1,2}\/\d{1,2}\/\d{4}),?\s*(Q\d+)$/);
+  if(m) return `${m[1]} - ${m[2]}, ${m[3]} \u00b7 ${m[4]}`;
+  return s;
 }
 function shortSrc(s){
   return s.replace(/Dr\. Noha Yehia,?\s*/i,'').replace(/\s*Q\d+$/,'').trim();
@@ -401,6 +412,7 @@ function viewSingle(arg){
     <div class="qshell">
       <div class="qhead"><span class="chip">Q${q.n}</span>${q.src?`<span class="src">${esc(shortSrc(q.src))}</span>`:''}</div>
       <div class="qtext">${esc(q.q)}</div>
+      <div class="srcline">Source: ${esc(srcLabel(q))}</div>
       ${q.fig?`<figure class="qfig" onclick="zoom('${q.fig}')"><img src="${FIGS[q.fig]}" alt="figure"></figure>`:''}
       ${isReview?`<div class="verdict no" style="margin-top:0;margin-bottom:14px"><b>You missed this one.</b> Try it again — answer correctly and it moves to Fixed after review.</div>`:''}
       <div class="opts">${opts}</div>
@@ -462,7 +474,16 @@ document.addEventListener('keydown', e=>{
   if(e.key==='Escape') document.getElementById('lb').classList.remove('on');
 });
 
-render();
+function offState(){
+  const b = document.getElementById('offBadge');
+  if(b) b.style.display = navigator.onLine ? 'none' : 'inline-flex';
+}
+window.addEventListener('online', offState);
+window.addEventListener('offline', offState);
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+render(); offState();
 </script>
 </body>
 </html>
