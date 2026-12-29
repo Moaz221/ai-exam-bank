@@ -48,7 +48,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:14p
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
 .card{position:relative;background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);
   border-radius:var(--r);padding:18px;overflow:hidden;transition:.22s}
-.card:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 12% -30%,rgba(124,92,255,.24),transparent 70%);opacity:0;transition:.25s}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 12% -30%,rgba(124,92,255,.24),transparent 70%);opacity:0;transition:.25s;pointer-events:none}
 .card:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .card:hover:before{opacity:1}
 .card .num{font-family:"Space Grotesk";font-size:12px;color:var(--acc2);letter-spacing:.14em;text-transform:uppercase}
@@ -393,7 +393,7 @@ function viewSingle(arg){
       : `<div class="verdict no"><b>Wrong — correct answer is ${'ABCD'[q.a]}) ${esc(q.o[q.a])}.</b><div class="expl">${q.note?esc(q.note):''}</div></div>`;
   }
   return `<div class="screen">
-    <div class="modelbar"><div class="left"><button class="crumb" >←</button>
+    <div class="modelbar"><div class="left"><button class="crumb" onclick="go('${st.status==='solved'?'solved':'wrong'}')">←</button>
       <div><h2>Lecture ${q.lec} — Q${q.n}</h2><div class="qcount">${esc(LEC[q.lec].title)}</div></div></div>
       <button class="btn sm danger" onclick="delQ('${q.id}',null,null,true)">Delete question</button>
     </div>
