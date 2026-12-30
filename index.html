@@ -109,7 +109,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:14p
 .verdict.ok{background:rgba(46,230,168,.08);border-color:rgba(46,230,168,.35);color:#b7f5df}
 .verdict.no{background:rgba(255,92,122,.07);border-color:rgba(255,92,122,.32);color:#ffc3cf}
 .verdict b{font-family:"Space Grotesk"}
-.verdict .expl{margin-top:7px;color:#dfe3ee;font-size:13.5px}
+.verdict .expl{margin-top:7px;color:#dfe3ee;font-size:13.5px;text-align:start}
 .qnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
 .qnav .mid{display:flex;gap:8px;align-items:center}
 .dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:18px}
@@ -153,7 +153,7 @@ footer{margin-top:44px;text-align:center;color:var(--dim2);font-size:12px}
 .wsec li{margin:8px 0;font-size:14px;line-height:1.7;color:#d7dbeb;text-align:start}
 .dot.w{border-radius:6px}
 .qfig figcaption{font-size:11.5px;color:#5b6076;padding:8px 12px;text-align:center;background:#fff;unicode-bidi:plaintext}
-.expl{unicode-bidi:plaintext;text-align:start}
+.expl{unicode-bidi:normal;text-align:start}
 </style>
 </head>
 <body>
@@ -203,6 +203,8 @@ function load(){
   return {st:{}, last:{}};
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const AR=/[\u0600-\u06FF]/;
+function noteDir(t){ return AR.test(t||'') ? 'rtl' : 'ltr'; }
 function qstate(id){ return S.st[id] || {}; }
 function isDeleted(id){ return !!qstate(id).deleted; }
 function status(id){ return qstate(id).status || 'unseen'; }
@@ -333,7 +335,7 @@ function viewModel(arg){
         <h3 class="wtitle">${esc(w.title)}</h3>
         <div class="qtext">${esc(w.q)}</div>
         ${(w.figs||[]).map(f=>`<figure class="qfig" onclick="zoom('${f.k}')"><img src="${FIGS[f.k]}" alt="figure">${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:''}</figure>`).join('')}
-        ${(w.secs||[]).map(s=>`<div class="wsec"><h4 dir="auto">${esc(s.h)}</h4><ul>${s.items.map(t=>`<li dir="auto">${esc(t)}</li>`).join('')}</ul></div>`).join('')}
+        ${(w.secs||[]).map(s=>`<div class="wsec"><h4 dir="${noteDir(s.h)}">${esc(s.h)}</h4><ul dir="rtl">${s.items.map(t=>`<li dir="rtl">${esc(t)}</li>`).join('')}</ul></div>`).join('')}
         ${w.done?`<div class="verdict ok"><b>${esc(w.done)}</b></div>`:''}
         ${navBar('')}
         <div class="dots">${dots}</div>
@@ -358,10 +360,10 @@ function viewModel(arg){
   let verdict = '';
   if(answered){
     if(isRight){
-      verdict = `<div class="verdict ok"><b>Correct${st.reviewed?' — moved to Fixed after review':''}.</b>${q.note?`<div class="expl">${esc(q.note)}</div>`:''}</div>`;
+      verdict = `<div class="verdict ok"><b>Correct${st.reviewed?' — moved to Fixed after review':''}.</b>${q.note?`<div class="expl" dir="${noteDir(q.note)}">${esc(q.note)}</div>`:''}</div>`;
     } else {
       verdict = `<div class="verdict no"><b>Wrong — correct answer is ${'ABCD'[q.a]}) ${esc(q.o[q.a])}.</b>
-        <div class="expl">${q.note?esc(q.note):'This question is now in your Wrong list. Solve it there and it moves to Fixed after review.'}</div></div>`;
+        <div class="expl" dir="${noteDir(q.note)}">${q.note?esc(q.note):'This question is now in your Wrong list. Solve it there and it moves to Fixed after review.'}</div></div>`;
     }
   }
 
@@ -452,8 +454,8 @@ function viewSingle(arg){
   if(answered){
     const right = chosen===q.a;
     verdict = right
-      ? `<div class="verdict ok"><b>Correct.</b>${st.status==='solved'?' Moved to Fixed after review.':''}${q.note?`<div class="expl">${esc(q.note)}</div>`:''}</div>`
-      : `<div class="verdict no"><b>Wrong — correct answer is ${'ABCD'[q.a]}) ${esc(q.o[q.a])}.</b><div class="expl">${q.note?esc(q.note):''}</div></div>`;
+      ? `<div class="verdict ok"><b>Correct.</b>${st.status==='solved'?' Moved to Fixed after review.':''}${q.note?`<div class="expl" dir="${noteDir(q.note)}">${esc(q.note)}</div>`:''}</div>`
+      : `<div class="verdict no"><b>Wrong — correct answer is ${'ABCD'[q.a]}) ${esc(q.o[q.a])}.</b><div class="expl" dir="${noteDir(q.note)}">${q.note?esc(q.note):''}</div></div>`;
   }
   return `<div class="screen">
     <div class="modelbar"><div class="left"><button class="crumb" onclick="go('${st.status==='solved'?'solved':'wrong'}')">←</button>
