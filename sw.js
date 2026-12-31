@@ -1,4 +1,4 @@
-const C = 'aiqb-v8';
+const C = 'aiqb-v9';
 const ASSETS = ['./', './index.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

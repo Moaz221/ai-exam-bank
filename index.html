@@ -163,7 +163,7 @@ footer{margin-top:44px;text-align:center;color:var(--dim2);font-size:12px}
       <div class="logo">AI</div>
       <div>
         <h1>AI — Exam Question Bank</h1>
-        <p id="subline">7 lectures + the Fall 2025 final exam · every question from the lectures, revision file and past exams</p>
+        <p id="subline">6 past papers + 7 lectures · every question from the lectures, revision file and past exams</p>
       </div>
     </div>
     <div class="hstats">
@@ -262,7 +262,7 @@ function viewHome(){
     const pctC = total? Math.round(c/total*100):0;
     const pctW = total? Math.round(w/total*100):0;
     const started = answered>0;
-    const meta = `${qs.length} questions${wq?` + ${wq} written`:''}${isDeletedCount(lec)?` · ${isDeletedCount(lec)} deleted`:''}`;
+    const meta = `${qs.length?`${qs.length} questions`:''}${wq?`${qs.length?' + ':''}${wq} written`:''}${isDeletedCount(lec)?` · ${isDeletedCount(lec)} deleted`:''}`;
     return `<div class="card">
       <div class="num">${LEC[lec].exam?'Exam':'Lecture '+lec}</div>
       <h3>${esc(LEC[lec].title)}</h3>
